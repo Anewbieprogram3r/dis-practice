@@ -60,4 +60,46 @@ size_t serialize (const struct EntityState *e, uint8_t *buf)
     return pos;
 }
 
+void deserialize (const uint8_t *buf, struct EntityState *e)
+{
+    size_t pos = 0;
+    //Ver and type
+    e-> header.ver = buf[pos++];
+    e-> header.type =buf [pos++];
+    //Length is skiped
+    pos+=2;
+
+    //ID
+    e->ID=(buf[pos]<<8) | buf[pos + 1];
+    pos+=2;
+    //double pos
+    uint64_t bits = 0;
+    for (int i = 0; i<8; i++)
+    {bits = (bits <<8) | buf[pos++];}
+    memcpy(&e->x,&bits,sizeof(bits));
+
+    for (int i = 0; i<8; i++)
+    {bits = (bits <<8) | buf[pos++];}
+    memcpy(&e->y,&bits,sizeof(bits));
+
+    for (int i = 0; i<8; i++)
+    {bits = (bits <<8) | buf[pos++];}
+    memcpy(&e->z,&bits,sizeof(bits));
+    
+    //float velocity
+    uint32_t btyes = 0;
+    for (int i = 0; i<4; i++)
+    {btyes = (btyes <<8) | buf[pos++];}
+    memcpy(&e->vx,&btyes,sizeof(btyes));
+
+    for (int i = 0; i<4; i++)
+    {btyes = (btyes <<8) | buf[pos++];}
+    memcpy(&e->vy,&btyes,sizeof(btyes));
+
+    for (int i = 0; i<4; i++)
+    {btyes = (btyes <<8) | buf[pos++];}
+    memcpy(&e->vz,&btyes,sizeof(btyes));
+
+}
+
 #endif
