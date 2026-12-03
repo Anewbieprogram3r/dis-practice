@@ -114,7 +114,7 @@ Open two terminal windows in this folder.
 
 3. Back in the receiver window you should see:
    ```
-   got 42 btyes
+   got 42 bytes
    Version: 1 , type: 1, ID: 42
    x: 1.000000 , y: 2.000000, z: 3.000000
    vx: 0.000000 , vy: 0.000000, vz: 0.000000
@@ -139,17 +139,8 @@ as a big-endian double (`3F F0 00 00 00 00 00 00`).
 
 ## Known issues
 
-These are left in the code on purpose for now and are good small fixes to try:
-
-- **`htons(INADDR_ANY)` should be `htonl(INADDR_ANY)`** in `receiver.c`. An
-  IPv4 address is 32 bits, so it needs the *long* conversion `htonl`.
-  `htons` only converts 16 bits. It happens to work because `INADDR_ANY` is
-  0, and 0 is the same in any byte order, but it would break for any other
-  address.
-- **The sender calls `sendto()` twice** in `sender.c`, so two identical
-  packets go out. The receiver only reads the first one and exits, so you
-  won't notice, but the first (unchecked) call should be removed and only the
-  second one, which checks for `SOCKET_ERROR`, kept.
-- **"btyes" typo.** It should be "bytes". It appears as a variable name in
-  `Pdu_Head.h` and in the receiver's `got %d btyes` message. (Similarly,
-  `ENTIY_STATE_LENGTH` is missing a T.)
+None right now. Earlier versions had a few small bugs that have since been
+fixed: the receiver used `htons(INADDR_ANY)` instead of `htonl(INADDR_ANY)`
+(an IPv4 address is 32 bits, so it needs the *long* conversion), the sender
+called `sendto()` twice, and there were typos in "btyes" and
+`ENTIY_STATE_LENGTH`.
