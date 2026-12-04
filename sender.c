@@ -41,11 +41,7 @@ int main(void)
     // Turn the struct into 42 big-endian bytes.
     uint8_t buf[64];
     size_t length = serialize(&e,buf);
-    // Send the bytes. Note: this first send is repeated just below, so the
-    // packet goes out twice (see "Known issues" in README).
-    sendto(s, (const char*)buf, length, 0,(struct sockaddr*)&dest, sizeof(dest));
-
-    // Second send, this time checking the result. sendto() returns the
+    // Send the bytes and check the result. sendto() returns the
     // number of bytes sent, or SOCKET_ERROR on failure.
     int n = sendto(s, (const char*)buf, (int)length, 0, (struct sockaddr*)&dest, sizeof(dest));
     if (n == SOCKET_ERROR) printf("sendto failed: %d\n", WSAGetLastError());

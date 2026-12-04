@@ -27,7 +27,7 @@
 #include <stddef.h>   /* size_t */
 
 /* Size in bytes of a serialized Entity State PDU (see layout below). */
-#define ENTIY_STATE_LENGTH 42
+#define ENTITY_STATE_LENGTH 42
 
 /* Header that starts every PDU. */
 struct PduHeader
@@ -35,7 +35,7 @@ struct PduHeader
     uint8_t ver;      /* protocol version */
     uint8_t type;     /* PDU type (1 = Entity State in this practice code) */
     uint16_t length;  /* total PDU length in bytes (not read by serialize;
-                         it always writes ENTIY_STATE_LENGTH instead) */
+                         it always writes ENTITY_STATE_LENGTH instead) */
 
 };
 
@@ -51,7 +51,7 @@ struct EntityState
 /*
  * serialize: write *e into buf in big-endian order.
  *
- * buf must have room for at least ENTIY_STATE_LENGTH (42) bytes.
+ * buf must have room for at least ENTITY_STATE_LENGTH (42) bytes.
  * Returns the number of bytes written (always 42).
  *
  * Byte layout:
@@ -70,7 +70,7 @@ struct EntityState
  */
 size_t serialize (const struct EntityState *e, uint8_t *buf)
 {
-    //struct has 1 + 1 + 2 + 2 +(8*3) + (4*3) = 42 btyes. uint8_t takes only 8 bits (1 byte)
+    //struct has 1 + 1 + 2 + 2 +(8*3) + (4*3) = 42 bytes. uint8_t takes only 8 bits (1 byte)
     size_t pos = 0;   // index of the next free byte in buf
     //Ver and type
     buf[pos++] = e-> header.ver;
@@ -78,8 +78,8 @@ size_t serialize (const struct EntityState *e, uint8_t *buf)
     //Length
     // A 16-bit value is split into two bytes: high byte first (>>8),
     // then low byte. The (uint8_t) cast keeps only the lowest 8 bits.
-    buf [pos++] = (uint8_t)(ENTIY_STATE_LENGTH>>8);
-    buf [pos++] = (uint8_t)(ENTIY_STATE_LENGTH);
+    buf [pos++] = (uint8_t)(ENTITY_STATE_LENGTH>>8);
+    buf [pos++] = (uint8_t)(ENTITY_STATE_LENGTH);
     //ID
     buf [pos++] = (uint8_t)(e->ID>>8);
     buf [pos++] = (uint8_t) (e->ID);
@@ -101,16 +101,16 @@ size_t serialize (const struct EntityState *e, uint8_t *buf)
     //float velocity
     // Same idea for floats, but they are 4 bytes, so we use a 32-bit
     // integer and shift by 24, 16, 8, 0.
-    uint32_t btyes;
-    memcpy(&btyes,&e->vx,sizeof(btyes));
+    uint32_t bytes;
+    memcpy(&bytes,&e->vx,sizeof(bytes));
     for (int s =24; s>=0; s-=8)
-    {buf[pos++] = (uint8_t)(btyes>>s);}
-    memcpy(&btyes,&e->vy,sizeof(btyes));
+    {buf[pos++] = (uint8_t)(bytes>>s);}
+    memcpy(&bytes,&e->vy,sizeof(bytes));
     for (int s =24; s>=0; s-=8)
-    {buf[pos++] = (uint8_t)(btyes>>s);}
-    memcpy(&btyes,&e->vz,sizeof(btyes));
+    {buf[pos++] = (uint8_t)(bytes>>s);}
+    memcpy(&bytes,&e->vz,sizeof(bytes));
     for (int s =24; s>=0; s-=8)
-    {buf[pos++] = (uint8_t)(btyes>>s);}
+    {buf[pos++] = (uint8_t)(bytes>>s);}
 
     return pos;
 }
@@ -154,18 +154,18 @@ void deserialize (const uint8_t *buf, struct EntityState *e)
 
     //float velocity
     // Same again for the three 4-byte floats.
-    uint32_t btyes = 0;
+    uint32_t bytes = 0;
     for (int i = 0; i<4; i++)
-    {btyes = (btyes <<8) | buf[pos++];}
-    memcpy(&e->vx,&btyes,sizeof(btyes));
+    {bytes = (bytes <<8) | buf[pos++];}
+    memcpy(&e->vx,&bytes,sizeof(bytes));
 
     for (int i = 0; i<4; i++)
-    {btyes = (btyes <<8) | buf[pos++];}
-    memcpy(&e->vy,&btyes,sizeof(btyes));
+    {bytes = (bytes <<8) | buf[pos++];}
+    memcpy(&e->vy,&bytes,sizeof(bytes));
 
     for (int i = 0; i<4; i++)
-    {btyes = (btyes <<8) | buf[pos++];}
-    memcpy(&e->vz,&btyes,sizeof(btyes));
+    {bytes = (bytes <<8) | buf[pos++];}
+    memcpy(&e->vz,&bytes,sizeof(bytes));
 
 }
 

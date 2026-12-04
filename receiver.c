@@ -28,7 +28,7 @@ int main(void)
     struct sockaddr_in me = {0};
     me.sin_family = AF_INET;
     me.sin_port = htons(3000);
-    me.sin_addr.s_addr = htons (INADDR_ANY);   // see "Known issues" in README
+    me.sin_addr.s_addr = htonl(INADDR_ANY);   // htonl: an IPv4 address is 32 bits
     // bind() attaches the socket to that address so the OS delivers
     // packets sent to port 3000 to us.
     bind (s, (struct sockaddr*)&me,sizeof(me));
@@ -39,7 +39,7 @@ int main(void)
     // into buf and returns its size in bytes. The two NULLs mean "I don't
     // need to know who sent it".
     int n = recvfrom(s, (char *)buf, sizeof(buf), 0, NULL, NULL);
-    printf("got %d btyes \n", n);
+    printf("got %d bytes \n", n);
 
     // Turn the raw bytes back into a struct and print it.
     struct EntityState e = {0};
